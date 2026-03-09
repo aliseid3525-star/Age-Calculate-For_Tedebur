@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f0c29">
+<title>Age Calculator — Ali Seid</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════
+   RESET & ROOT
+══════════════════════════════════════ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html { font-size: 16px; scroll-behavior: smooth; }
+
+:root {
+  --neon:   #00f5ff;
+  --neon2:  #ff00e5;
+  --neon3:  #aaff00;
+  --yellow: #ffd700;
+  --orange: #ff6b35;
+  --muted:  rgba(255,255,255,0.5);
+  --text:   #ffffff;
+}
+
+body {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+  background-attachment: fixed;
+  font-family: 'Nunito', sans-serif;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 2rem 1rem 3rem;
+  position: relative;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ══════════════════════════════════════
+   BACKGROUND EFFECTS
+══════════════════════════════════════ */
+.particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.particle  { position: absolute; border-radius: 50%; animation: floatUp linear infinite; opacity: 0; }
+
+@keyframes floatUp {
+  0%   { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+  10%  { opacity: 0.18; }
+  90%  { opacity: 0.18; }
+  100% { transform: translateY(-120px) rotate(720deg); opacity: 0; }
+}
+
+.orb { position: fixed; border-radius: 50%; filter: blur(70px); pointer-events: none; z-index: 0; animation: orbPulse 8s ease-in-out infinite alternate; }
+.orb1 { width:min(400px,80vw); height:min(400px,80vw); background:rgba(0,245,255,0.10); top:-100px; left:-100px; animation-delay:0s; }
+.orb2 { width:min(350px,70vw); height:min(350px,70vw); background:rgba(255,0,229,0.08); bottom:-100px; right:-100px; animation-delay:-3s; }
+.orb3 { width:min(300px,60vw); height:min(300px,60vw); background:rgba(170,255,0,0.06); top:50%; left:50%; transform:translate(-50%,-50%); animation-delay:-6s; }
+
+@keyframes orbPulse {
+  0%   { opacity:1; transform:scale(1); }
+  100% { opacity:0.7; transform:scale(1.15) translate(20px,20px); }
+}
+
+/* ══════════════════════════════════════
+   LAYOUT WRAPPER
+══════════════════════════════════════ */
+.wrapper {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 620px;
+}
+
+/* ══════════════════════════════════════
+   HEADER
+══════════════════════════════════════ */
+.header {
+  text-align: center;
+  margin-bottom: 1.8rem;
+  animation: slideDown 0.7s cubic-bezier(0.16,1,0.3,1) both;
+}
+
+.crown {
+  font-size: clamp(2rem, 6vw, 2.8rem);
+  display: block;
+  margin-bottom: 0.4rem;
+  animation: bounce 2s ease-in-out infinite;
+}
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+.header h1 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(1.8rem, 7vw, 3.5rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+}
+.header h1 .t1 {
+  background: linear-gradient(90deg, #00f5ff, #aaff00);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.header h1 .t2 {
+  background: linear-gradient(90deg, #ff00e5, #ff6b35, #ffd700);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+.header-sub {
+  font-size: clamp(0.78rem, 2.5vw, 0.92rem);
+  color: var(--muted);
+  margin-bottom: 0.6rem;
+}
+
+.badge-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: linear-gradient(135deg, rgba(0,245,255,0.12), rgba(255,0,229,0.08));
+  border: 1px solid rgba(0,245,255,0.3);
+  border-radius: 100px;
+  padding: 0.35rem 1rem;
+  font-size: clamp(0.68rem, 2vw, 0.8rem);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--neon);
+  box-shadow: 0 0 16px rgba(0,245,255,0.12);
+}
+.badge-author span { color: var(--neon2); }
+
+/* ══════════════════════════════════════
+   MAIN CARD
+══════════════════════════════════════ */
+.card {
+  background: rgba(255,255,255,0.04);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: clamp(18px, 4vw, 28px);
+  padding: clamp(1.2rem, 5vw, 2.5rem);
+  animation: slideUp 0.7s 0.1s cubic-bezier(0.16,1,0.3,1) both;
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, #00f5ff, #ff00e5, #aaff00, #ffd700, #00f5ff);
+  background-size: 200% 100%;
+  animation: shimmer 3s linear infinite;
+}
+@keyframes shimmer { 0%{background-position:0%} 100%{background-position:200%} }
+
+/* ══════════════════════════════════════
+   DATE PICKER
+══════════════════════════════════════ */
+.section-label {
+  font-size: clamp(0.62rem, 2vw, 0.72rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--neon);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 800;
+}
+.section-label::after { content:''; flex:1; height:1px; background: linear-gradient(90deg, rgba(0,245,255,0.4), transparent); }
+
+.date-picker-wrap { position: relative; margin-bottom: 1rem; }
+
+.date-picker-wrap input[type="date"] {
+  width: 100%;
+  background: rgba(255,255,255,0.06);
+  border: 2px solid rgba(255,255,255,0.12);
+  border-radius: 14px;
+  padding: clamp(0.75rem, 2.5vw, 1rem) clamp(0.75rem, 2.5vw, 1.2rem);
+  padding-left: clamp(2.5rem, 8vw, 3.2rem);
+  color: #fff;
+  font-family: 'Nunito', sans-serif;
+  font-size: clamp(0.95rem, 3vw, 1.1rem);
+  font-weight: 700;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.25s;
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 52px;
+}
+.date-picker-wrap input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1) brightness(2);
+  cursor: pointer;
+  width: 22px; height: 22px;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+.date-picker-wrap input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
+.date-picker-wrap input[type="date"]:focus,
+.date-picker-wrap input[type="date"]:hover {
+  border-color: var(--neon);
+  box-shadow: 0 0 0 3px rgba(0,245,255,0.1), 0 0 20px rgba(0,245,255,0.08);
+  background: rgba(0,245,255,0.05);
+}
+.date-picker-wrap input[type="date"]::-webkit-datetime-edit { color: #fff; }
+.date-picker-wrap input[type="date"]::-webkit-datetime-edit-fields-wrapper { color: #fff; }
+.date-picker-wrap input[type="date"]::-webkit-datetime-edit-text { color: rgba(255,255,255,0.35); }
+.date-picker-wrap input[type="date"]::-webkit-datetime-edit-month-field:focus,
+.date-picker-wrap input[type="date"]::-webkit-datetime-edit-day-field:focus,
+.date-picker-wrap input[type="date"]::-webkit-datetime-edit-year-field:focus {
+  background: rgba(0,245,255,0.18); border-radius: 4px; color: #00f5ff; outline: none;
+}
+
+.date-icon {
+  position: absolute;
+  left: clamp(0.7rem, 2.5vw, 1rem);
+  top: 50%; transform: translateY(-50%);
+  font-size: 1.2rem; pointer-events: none;
+}
+
+/* ══════════════════════════════════════
+   BUTTON
+══════════════════════════════════════ */
+.btn-calc {
+  width: 100%;
+  padding: clamp(0.85rem, 2.5vw, 1.1rem);
+  background: linear-gradient(135deg, #00f5ff, #0080ff);
+  border: none;
+  border-radius: 14px;
+  color: #000;
+  font-family: 'Nunito', sans-serif;
+  font-size: clamp(0.95rem, 3vw, 1.05rem);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0,245,255,0.28);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 52px;
+}
+.btn-calc:hover  { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,245,255,0.42); filter: brightness(1.08); }
+.btn-calc:active { transform: translateY(0); filter: brightness(0.95); }
+
+.error-msg {
+  color: #ff4d6d;
+  font-size: clamp(0.75rem, 2.5vw, 0.82rem);
+  min-height: 1.2rem;
+  padding: 0.3rem 0;
+  display: block;
+}
+
+/* ══════════════════════════════════════
+   DIVIDER
+══════════════════════════════════════ */
+.divider {
+  display: flex; align-items: center; gap: 1rem;
+  margin: 1.5rem 0 1.2rem;
+}
+.divider-line { flex:1; height:1px; background: rgba(255,255,255,0.08); }
+.divider-text { font-size:0.68rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--muted); font-weight:700; white-space:nowrap; }
+
+/* ══════════════════════════════════════
+   EMPTY STATE
+══════════════════════════════════════ */
+.empty-state { text-align:center; padding:1.5rem 0; }
+.empty-icon  { font-size:2.5rem; opacity:0.2; margin-bottom:0.5rem; }
+.empty-text  { font-size:0.85rem; color:var(--muted); line-height:1.6; }
+
+/* ══════════════════════════════════════
+   RESULTS
+══════════════════════════════════════ */
+.results { display:none; }
+.results.show { display:block; animation: popIn 0.5s cubic-bezier(0.16,1,0.3,1) both; }
+
+.results-main {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: clamp(0.5rem, 2vw, 1rem);
+  margin-bottom: 1rem;
+}
+
+.res-card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: clamp(12px, 3vw, 18px);
+  padding: clamp(0.8rem, 3vw, 1.3rem) clamp(0.4rem, 1.5vw, 0.8rem);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s;
+}
+.res-card:hover  { transform: translateY(-3px); }
+.res-card.c1 { border-color: rgba(0,245,255,0.3);   box-shadow: 0 0 16px rgba(0,245,255,0.07); }
+.res-card.c2 { border-color: rgba(255,0,229,0.3);   box-shadow: 0 0 16px rgba(255,0,229,0.07); }
+.res-card.c3 { border-color: rgba(170,255,0,0.3);   box-shadow: 0 0 16px rgba(170,255,0,0.07); }
+.res-card::after { content:''; position:absolute; bottom:0;left:0;right:0;height:2px; }
+.res-card.c1::after { background: linear-gradient(90deg,transparent,#00f5ff,transparent); }
+.res-card.c2::after { background: linear-gradient(90deg,transparent,#ff00e5,transparent); }
+.res-card.c3::after { background: linear-gradient(90deg,transparent,#aaff00,transparent); }
+
+.res-num {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(1.5rem, 6vw, 2.5rem);
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 0.35rem;
+  display: block;
+}
+.res-card.c1 .res-num { color: #00f5ff; text-shadow: 0 0 18px rgba(0,245,255,0.45); }
+.res-card.c2 .res-num { color: #ff00e5; text-shadow: 0 0 18px rgba(255,0,229,0.45); }
+.res-card.c3 .res-num { color: #aaff00; text-shadow: 0 0 18px rgba(170,255,0,0.45); }
+.res-label { font-size: clamp(0.58rem, 1.8vw, 0.7rem); letter-spacing:0.18em; text-transform:uppercase; color:var(--muted); font-weight:700; }
+
+/* ══════════════════════════════════════
+   BIRTHDAY BANNER
+══════════════════════════════════════ */
+.bday-banner {
+  background: linear-gradient(135deg, rgba(255,215,0,0.08), rgba(255,107,53,0.06));
+  border: 1px solid rgba(255,215,0,0.22);
+  border-radius: 14px;
+  padding: clamp(0.8rem, 2.5vw, 1.1rem) clamp(0.9rem, 3vw, 1.3rem);
+  display: flex;
+  align-items: center;
+  gap: clamp(0.6rem, 2vw, 1rem);
+  margin-bottom: 1rem;
+}
+.bday-icon  { font-size: clamp(1.5rem, 5vw, 2rem); animation: bounce 1.5s ease-in-out infinite; flex-shrink:0; }
+.bday-title { font-size:clamp(0.6rem, 1.8vw, 0.7rem); letter-spacing:0.15em; text-transform:uppercase; color:rgba(255,215,0,0.6); margin-bottom:0.2rem; }
+.bday-val   { font-size:clamp(0.82rem, 2.5vw, 1rem); font-weight:900; color:var(--yellow); line-height:1.3; }
+
+/* ══════════════════════════════════════
+   CALENDAR BLOCKS
+══════════════════════════════════════ */
+.calendar-block {
+  margin-top: 1rem;
+  border-radius: clamp(14px, 3vw, 18px);
+  padding: clamp(1rem, 3.5vw, 1.4rem);
+  position: relative;
+  overflow: hidden;
+}
+.calendar-block::before {
+  content:''; position:absolute; top:0;left:0;right:0;height:2px;
+}
+.solar-block {
+  background: linear-gradient(135deg, rgba(0,200,100,0.08), rgba(0,245,255,0.05));
+  border: 1px solid rgba(0,245,255,0.22);
+}
+.solar-block::before { background: linear-gradient(90deg,transparent,#00f5ff,#aaff00,transparent); }
+.lunar-block {
+  background: linear-gradient(135deg, rgba(100,60,200,0.12), rgba(180,120,255,0.05));
+  border: 1px solid rgba(180,120,255,0.28);
+}
+.lunar-block::before { background: linear-gradient(90deg,transparent,#b47cff,#00f5ff,transparent); }
+
+.cal-header {
+  display: flex; align-items: center;
+  gap: clamp(0.5rem, 2vw, 0.8rem);
+  margin-bottom: 1rem;
+}
+.cal-icon { font-size: clamp(1.5rem, 5vw, 2rem); flex-shrink:0; }
+.cal-title { font-size: clamp(0.8rem, 2.5vw, 0.9rem); font-weight:900; margin-bottom:0.12rem; }
+.solar-block .cal-title { color: #00f5ff; }
+.lunar-block .cal-title { color: #d4aaff; }
+.cal-subtitle { font-size: clamp(0.6rem, 1.8vw, 0.68rem); text-transform:uppercase; letter-spacing:0.1em; }
+.solar-block .cal-subtitle { color: rgba(0,245,255,0.45); }
+.lunar-block .cal-subtitle { color: rgba(180,120,255,0.45); }
+
+.cal-cards {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: clamp(0.4rem, 1.5vw, 0.7rem);
+  margin-bottom: 0.7rem;
+}
+.cal-card {
+  border-radius: clamp(10px, 2.5vw, 14px);
+  padding: clamp(0.7rem, 2.5vw, 1rem) clamp(0.3rem, 1vw, 0.5rem);
+  text-align: center;
+}
+.cc1 { background: rgba(0,245,255,0.07);   border: 1px solid rgba(0,245,255,0.2); }
+.cc2 { background: rgba(180,120,255,0.08); border: 1px solid rgba(180,120,255,0.2); }
+
+.cal-num {
+  display: block;
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(1.3rem, 5vw, 2.2rem);
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 0.3rem;
+}
+.cc1 .cal-num { color: #00f5ff; text-shadow: 0 0 14px rgba(0,245,255,0.45); }
+.cc2 .cal-num { color: #d4aaff; text-shadow: 0 0 14px rgba(180,120,255,0.45); }
+
+.cal-lbl {
+  font-size: clamp(0.58rem, 1.8vw, 0.65rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.cc1 .cal-lbl { color: rgba(0,245,255,0.55); }
+.cc2 .cal-lbl { color: rgba(180,120,255,0.55); }
+
+.cal-month-name {
+  text-align: center;
+  font-size: clamp(0.85rem, 2.8vw, 1rem);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+}
+.solar-block .cal-month-name { color: #aaff00; }
+.lunar-block .cal-month-name { color: #b47cff; }
+
+.cal-note { text-align:center; font-size:clamp(0.7rem, 2vw, 0.8rem); line-height:1.5; }
+.solar-block .cal-note        { color: rgba(0,245,255,0.5); }
+.solar-block .cal-note strong { color: #00f5ff; }
+.lunar-block .cal-note        { color: rgba(180,120,255,0.55); }
+.lunar-block .cal-note strong { color: #d4aaff; }
+
+/* ══════════════════════════════════════
+   STAT BUTTONS (8 per calendar)
+══════════════════════════════════════ */
+.stat-btns-label {
+  font-size: clamp(0.62rem, 2vw, 0.72rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 900;
+  margin: 1.1rem 0 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.solar-block .stat-btns-label { color: #00f5ff; }
+.lunar-block .stat-btns-label { color: #b47cff; }
+.stat-btns-label::before, .stat-btns-label::after { content:''; flex:1; height:1px; }
+.solar-block .stat-btns-label::before,
+.solar-block .stat-btns-label::after { background: rgba(0,245,255,0.22); }
+.lunar-block .stat-btns-label::before,
+.lunar-block .stat-btns-label::after { background: rgba(180,120,255,0.22); }
+
+.stat-btns {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(0.4rem, 1.5vw, 0.65rem);
+}
+
+.stat-btn {
+  border-radius: clamp(10px, 2.5vw, 14px);
+  padding: clamp(0.7rem, 2.5vw, 1rem) clamp(0.3rem, 1vw, 0.6rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  text-align: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: default;
+  touch-action: manipulation;
+}
+.stat-btn:hover  { transform: translateY(-3px); }
+.stat-btn:active { transform: translateY(-1px); }
+
+.sb1 { background:rgba(0,245,255,0.09);  border:1px solid rgba(0,245,255,0.28);  }
+.sb2 { background:rgba(0,200,120,0.09);  border:1px solid rgba(0,200,120,0.28);  }
+.sb3 { background:rgba(170,255,0,0.07);  border:1px solid rgba(170,255,0,0.28);  }
+.sb4 { background:rgba(255,200,0,0.09);  border:1px solid rgba(255,200,0,0.28);  }
+.sb5 { background:rgba(255,120,0,0.09);  border:1px solid rgba(255,120,0,0.28);  }
+.sb6 { background:rgba(255,60,120,0.09); border:1px solid rgba(255,60,120,0.28); }
+.sb7 { background:rgba(220,0,255,0.07);  border:1px solid rgba(220,0,255,0.28);  }
+.sb8 { background:rgba(80,100,255,0.09); border:1px solid rgba(80,100,255,0.28); }
+
+.lb1 { background:rgba(180,120,255,0.11); border:1px solid rgba(180,120,255,0.32); }
+.lb2 { background:rgba(140,80,255,0.09);  border:1px solid rgba(140,80,255,0.28);  }
+.lb3 { background:rgba(100,60,220,0.11);  border:1px solid rgba(100,60,220,0.32);  }
+.lb4 { background:rgba(200,100,255,0.09); border:1px solid rgba(200,100,255,0.28); }
+.lb5 { background:rgba(160,60,200,0.11);  border:1px solid rgba(160,60,200,0.32);  }
+.lb6 { background:rgba(120,40,180,0.11);  border:1px solid rgba(120,40,180,0.32);  }
+.lb7 { background:rgba(220,140,255,0.09); border:1px solid rgba(220,140,255,0.28); }
+.lb8 { background:rgba(80,20,160,0.13);   border:1px solid rgba(80,20,160,0.38);   }
+
+.sb-icon { font-size: clamp(1rem, 3.5vw, 1.4rem); line-height:1; }
+
+.sb-val {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(0.72rem, 2.5vw, 1rem);
+  font-weight: 900;
+  line-height: 1;
+  color: #fff;
+  word-break: break-all;
+  text-shadow: 0 0 10px rgba(255,255,255,0.25);
+}
+.lunar-btns .sb-val { color: #e8ccff; }
+
+.sb-lbl {
+  font-size: clamp(0.52rem, 1.5vw, 0.6rem);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 800;
+  opacity: 0.65;
+  color: #fff;
+  line-height: 1.2;
+}
+
+/* ══════════════════════════════════════
+   FOOTER
+══════════════════════════════════════ */
+.footer {
+  text-align: center;
+  margin-top: 1.8rem;
+  font-size: clamp(0.68rem, 2vw, 0.78rem);
+  color: rgba(255,255,255,0.18);
+  letter-spacing: 0.08em;
+  animation: slideUp 0.7s 0.3s cubic-bezier(0.16,1,0.3,1) both;
+}
+.footer strong { color: rgba(0,245,255,0.45); font-weight:800; }
+
+/* ══════════════════════════════════════
+   ANIMATIONS
+══════════════════════════════════════ */
+@keyframes slideDown { from{opacity:0;transform:translateY(-28px)} to{opacity:1;transform:translateY(0)} }
+@keyframes slideUp   { from{opacity:0;transform:translateY(28px)}  to{opacity:1;transform:translateY(0)} }
+@keyframes popIn     { from{opacity:0;transform:scale(0.93)}       to{opacity:1;transform:scale(1)}     }
+@keyframes numPop    { from{opacity:0;transform:translateY(8px)}   to{opacity:1;transform:translateY(0)} }
+
+/* ══════════════════════════════════════
+   RESPONSIVE BREAKPOINTS
+══════════════════════════════════════ */
+
+/* Tablet (601–900px) */
+@media (min-width: 601px) and (max-width: 900px) {
+  body { padding: 2.5rem 2rem 3rem; }
+  .stat-btns { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* Large Desktop (>900px) */
+@media (min-width: 901px) {
+  body { padding: 3rem 2rem 4rem; justify-content: center; }
+  .wrapper { max-width: 680px; }
+  .stat-btns { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* Small phone (≤380px) */
+@media (max-width: 380px) {
+  body { padding: 1.2rem 0.75rem 2.5rem; }
+  .card { padding: 1.1rem; }
+  .stat-btns { grid-template-columns: repeat(2, 1fr); }
+  .results-main { gap: 0.4rem; }
+  .cal-cards { gap: 0.35rem; }
+  .header h1 { font-size: 1.7rem; }
+}
+
+/* Medium phone (381–600px) */
+@media (min-width: 381px) and (max-width: 600px) {
+  .stat-btns { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Touch devices */
+@media (hover: none) and (pointer: coarse) {
+  .btn-calc  { min-height: 56px; font-size: 1rem; }
+  .stat-btn  { min-height: 80px; }
+  .date-picker-wrap input[type="date"] { min-height: 56px; font-size: 1rem; }
+  .res-card:hover  { transform: none; }
+  .stat-btn:hover  { transform: none; }
+  .cal-card { padding: 0.85rem 0.3rem; }
+}
+
+/* iOS Safari */
+@supports (-webkit-touch-callout: none) {
+  .card { -webkit-backdrop-filter: blur(20px); }
+  .date-picker-wrap input[type="date"] { font-size: max(1rem, 16px); }
+}
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <div class="header">
+    <span class="crown">👑</span>
+    <h1><span class="t1">AGE</span><br><span class="t2">CALCULATOR</span></h1>
+    <p class="header-sub">The world's most complete age calculator</p>
+    <div class="badge-author">✦ Designed by <span>ALI SEID</span> ✦</div>
+  </div>
+
+  <!-- CARD -->
+  <div class="card">
+
+    <div class="section-label">📅 Select Your Date of Birth</div>
+
+    <div class="date-picker-wrap">
+      <span class="date-icon">🎂</span>
+      <input type="date" id="dob" max="">
+    </div>
+
+    <span class="error-msg" id="errMsg"></span>
+
+    <button class="btn-calc" onclick="calculate()">⚡ CALCULATE AGE</button>
+
+    <div class="divider">
+      <div class="divider-line"></div>
+      <span class="divider-text">Your Results</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">🌟</div>
+      <p class="empty-text">Pick your birth date above<br>and tap Calculate!</p>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="results" id="results">
+
+      <!-- Years / Months / Days -->
+      <div class="results-main">
+        <div class="res-card c1">
+          <span class="res-num" id="rYears">0</span>
+          <div class="res-label">Years</div>
+        </div>
+        <div class="res-card c2">
+          <span class="res-num" id="rMonths">0</span>
+          <div class="res-label">Months</div>
+        </div>
+        <div class="res-card c3">
+          <span class="res-num" id="rDays">0</span>
+          <div class="res-label">Days</div>
+        </div>
+      </div>
+
+      <!-- Birthday Banner -->
+      <div class="bday-banner">
+        <div class="bday-icon" id="bdayIcon">🎉</div>
+        <div>
+          <div class="bday-title">Next Solar Birthday</div>
+          <div class="bday-val" id="bdayVal">—</div>
+        </div>
+      </div>
+
+      <!-- SOLAR BLOCK -->
+      <div class="calendar-block solar-block">
+        <div class="cal-header">
+          <span class="cal-icon">☀️</span>
+          <div>
+            <div class="cal-title">Solar (Gregorian) Birth Date</div>
+            <div class="cal-subtitle">Your birthday in the Solar calendar</div>
+          </div>
+        </div>
+        <div class="cal-cards">
+          <div class="cal-card cc1"><span class="cal-num" id="sDay">—</span><div class="cal-lbl">Day</div></div>
+          <div class="cal-card cc1"><span class="cal-num" id="sMonth">—</span><div class="cal-lbl">Month</div></div>
+          <div class="cal-card cc1"><span class="cal-num" id="sYear">—</span><div class="cal-lbl">Year</div></div>
+        </div>
+        <div class="cal-month-name" id="sMonthName">— Solar Month —</div>
+        <div class="cal-note">Age: <strong id="sAge">—</strong> &nbsp;|&nbsp; Next birthday: <strong id="sNextBday">—</strong></div>
+        <div class="stat-btns-label">☀️ Solar Life Stats</div>
+        <div class="stat-btns solar-btns">
+          <div class="stat-btn sb1"><span class="sb-icon">📅</span><span class="sb-val" id="sb_days">—</span><span class="sb-lbl">Days</span></div>
+          <div class="stat-btn sb2"><span class="sb-icon">📆</span><span class="sb-val" id="sb_weeks">—</span><span class="sb-lbl">Weeks</span></div>
+          <div class="stat-btn sb3"><span class="sb-icon">🗓</span><span class="sb-val" id="sb_months">—</span><span class="sb-lbl">Months</span></div>
+          <div class="stat-btn sb4"><span class="sb-icon">⏰</span><span class="sb-val" id="sb_hours">—</span><span class="sb-lbl">Hours</span></div>
+          <div class="stat-btn sb5"><span class="sb-icon">⚡</span><span class="sb-val" id="sb_mins">—</span><span class="sb-lbl">Minutes</span></div>
+          <div class="stat-btn sb6"><span class="sb-icon">⏱</span><span class="sb-val" id="sb_secs">—</span><span class="sb-lbl">Seconds</span></div>
+          <div class="stat-btn sb7"><span class="sb-icon">💓</span><span class="sb-val" id="sb_heart">—</span><span class="sb-lbl">Heartbeats</span></div>
+          <div class="stat-btn sb8"><span class="sb-icon">😴</span><span class="sb-val" id="sb_sleep">—</span><span class="sb-lbl">Days Slept</span></div>
+        </div>
+      </div>
+
+      <!-- LUNAR / HIJRI BLOCK -->
+      <div class="calendar-block lunar-block">
+        <div class="cal-header">
+          <span class="cal-icon">🌙</span>
+          <div>
+            <div class="cal-title">Lunar (Hijri / Islamic) Birth Date</div>
+            <div class="cal-subtitle">Auto-converted from your Solar date</div>
+          </div>
+        </div>
+        <div class="cal-cards">
+          <div class="cal-card cc2"><span class="cal-num" id="lDay">—</span><div class="cal-lbl">Day</div></div>
+          <div class="cal-card cc2"><span class="cal-num" id="lMonth">—</span><div class="cal-lbl">Month</div></div>
+          <div class="cal-card cc2"><span class="cal-num" id="lYear">—</span><div class="cal-lbl">Year AH</div></div>
+        </div>
+        <div class="cal-month-name" id="lMonthName">— Hijri Month —</div>
+        <div class="cal-note">Age: <strong id="lAge">—</strong> &nbsp;|&nbsp; Next Hijri birthday: <strong id="lNextBday">—</strong></div>
+        <div class="stat-btns-label">🌙 Hijri Islamic Life Stats</div>
+        <div class="stat-btns lunar-btns">
+          <div class="stat-btn lb1"><span class="sb-icon">📅</span><span class="sb-val" id="lb_days">—</span><span class="sb-lbl">Days</span></div>
+          <div class="stat-btn lb2"><span class="sb-icon">📆</span><span class="sb-val" id="lb_weeks">—</span><span class="sb-lbl">Weeks</span></div>
+          <div class="stat-btn lb3"><span class="sb-icon">🗓</span><span class="sb-val" id="lb_months">—</span><span class="sb-lbl">Months</span></div>
+          <div class="stat-btn lb4"><span class="sb-icon">⏰</span><span class="sb-val" id="lb_hours">—</span><span class="sb-lbl">Hours</span></div>
+          <div class="stat-btn lb5"><span class="sb-icon">⚡</span><span class="sb-val" id="lb_mins">—</span><span class="sb-lbl">Minutes</span></div>
+          <div class="stat-btn lb6"><span class="sb-icon">⏱</span><span class="sb-val" id="lb_secs">—</span><span class="sb-lbl">Seconds</span></div>
+          <div class="stat-btn lb7"><span class="sb-icon">💓</span><span class="sb-val" id="lb_heart">—</span><span class="sb-lbl">Heartbeats</span></div>
+          <div class="stat-btn lb8"><span class="sb-icon">😴</span><span class="sb-val" id="lb_sleep">—</span><span class="sb-lbl">Days Slept</span></div>
+        </div>
+      </div>
+
+    </div><!-- /results -->
+  </div><!-- /card -->
+
+  <div class="footer">
+    👑 World's Best Age Calculator &nbsp;·&nbsp; Made by <strong>ALI SEID</strong>
+  </div>
+
+</div>
+
+<script>
+/* ── Init ── */
+const todayStr = new Date().toISOString().split('T')[0];
+document.getElementById('dob').setAttribute('max', todayStr);
+document.addEventListener('keydown', e => { if (e.key === 'Enter') calculate(); });
+
+/* ── Particles ── */
+const pc = document.getElementById('particles');
+['#00f5ff','#ff00e5','#aaff00','#ffd700','#ff6b35'].forEach(c => {
+  for (let i = 0; i < 5; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const s = Math.random() * 5 + 3;
+    p.style.cssText = `width:${s}px;height:${s}px;left:${Math.random()*100}%;background:${c};animation-duration:${Math.random()*14+10}s;animation-delay:${Math.random()*12}s;box-shadow:0 0 ${s*2}px ${c};`;
+    pc.appendChild(p);
+  }
+});
+
+/* ── Hijri month names ── */
+const hijriMonths = [
+  'Muharram','Safar','Rabi al-Awwal','Rabi al-Thani',
+  'Jumada al-Awwal','Jumada al-Thani',"Rajab","Sha'ban",
+  'Ramadan','Shawwal',"Dhu al-Qi'dah",'Dhu al-Hijjah'
+];
+
+/* ── Gregorian to Hijri (Julian Day Number) ── */
+function gregorianToHijri(gY, gM, gD) {
+  const jd = Math.floor((1461*(gY+4800+Math.floor((gM-14)/12)))/4)
+    + Math.floor((367*(gM-2-12*Math.floor((gM-14)/12)))/12)
+    - Math.floor((3*Math.floor((gY+4900+Math.floor((gM-14)/12))/100))/4)
+    + gD - 32075;
+  const l  = jd - 1948440 + 10632;
+  const n  = Math.floor((l-1)/10631);
+  const l2 = l - 10631*n + 354;
+  const j  = Math.floor((10985-l2)/5316)*Math.floor((50*l2)/17719)
+            + Math.floor(l2/5670)*Math.floor((43*l2)/15238);
+  const l3 = l2 - Math.floor((30-j)/15)*Math.floor((17719*j)/50)
+            - Math.floor(j/16)*Math.floor((15238*j)/43) + 29;
+  const month = Math.floor((24*l3)/709);
+  const day   = l3 - Math.floor((709*month)/24);
+  const year  = 30*n + j - 30;
+  return { day, month, year };
+}
+
+/* ── Hijri to Gregorian ── */
+function hijriToGregorian(hY, hM, hD) {
+  const jd = Math.floor((11*hY+3)/30) + Math.floor(354*hY)
+    + Math.floor(30*hM) - Math.floor((hM-1)/2) + hD + 1948440 - 385;
+  let l = jd + 68569;
+  const n = Math.floor((4*l)/146097);
+  l = l - Math.floor((146097*n+3)/4);
+  const i = Math.floor((4000*(l+1))/1461001);
+  l = l - Math.floor((1461*i)/4) + 31;
+  const j = Math.floor((80*l)/2447);
+  const day   = l - Math.floor((2447*j)/80);
+  const lf = Math.floor(j/11);
+  const month = j + 2 - 12*lf;
+  const year  = 100*(n-49) + i + lf;
+  return new Date(year, month-1, day);
+}
+
+/* ── Format large numbers ── */
+function fmt(n) {
+  if (n >= 1e9) return (n/1e9).toFixed(1)+'B';
+  if (n >= 1e6) return (n/1e6).toFixed(1)+'M';
+  if (n >= 1e3) return (n/1e3).toFixed(1)+'K';
+  return n.toLocaleString();
+}
+
+/* ── Animated number count-up ── */
+function animNum(id, target) {
+  const el = document.getElementById(id);
+  const dur = 800, start = performance.now();
+  el.style.animation = 'none'; void el.offsetWidth;
+  el.style.animation = 'numPop 0.4s ease both';
+  (function tick(now) {
+    const p = Math.min((now-start)/dur, 1);
+    const e = 1 - Math.pow(1-p, 4);
+    el.textContent = Math.round(e * target);
+    if (p < 1) requestAnimationFrame(tick);
+    else el.textContent = target;
+  })(start);
+}
+
+/* ── Safe set text ── */
+function set(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
+/* ══════════════════════════════════════
+   CALCULATE
+══════════════════════════════════════ */
+function calculate() {
+  const dobVal = document.getElementById('dob').value;
+  const errEl  = document.getElementById('errMsg');
+  errEl.textContent = '';
+
+  if (!dobVal) {
+    errEl.textContent = '⚠ Please select your date of birth.';
+    return;
+  }
+
+  const birth = new Date(dobVal + 'T00:00:00');
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  if (birth > today) {
+    errEl.textContent = '⚠ Date of birth cannot be in the future!';
+    return;
+  }
+
+  /* Solar Age */
+  let years  = today.getFullYear() - birth.getFullYear();
+  let months = today.getMonth()    - birth.getMonth();
+  let ddays  = today.getDate()     - birth.getDate();
+  if (ddays  < 0) { months--; ddays += new Date(today.getFullYear(), today.getMonth(), 0).getDate(); }
+  if (months < 0) { years--;  months += 12; }
+
+  /* Solar Stats */
+  const totalDays  = Math.floor((today - birth) / 86400000);
+  const totalWeeks = Math.floor(totalDays / 7);
+  const totalHours = totalDays * 24;
+  const totalMins  = totalHours * 60;
+  const totalSecs  = totalMins * 60;
+  const heartbeats = Math.floor(totalMins * 70);
+  const sleptDays  = Math.floor(totalDays / 3);
+
+  /* Next Solar Birthday */
+  let nextBday = new Date(today.getFullYear(), birth.getMonth(), birth.getDate());
+  if (nextBday < today) nextBday.setFullYear(today.getFullYear() + 1);
+  const daysLeft = Math.ceil((nextBday - today) / 86400000);
+  const bdayText = daysLeft === 0
+    ? '🎂 TODAY is your Birthday! Happy Birthday!'
+    : `${daysLeft} day${daysLeft!==1?'s':''} away — ${nextBday.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}`;
+
+  /* Hijri Conversion */
+  const hijriBirth = gregorianToHijri(birth.getFullYear(), birth.getMonth()+1, birth.getDate());
+  const hijriToday = gregorianToHijri(today.getFullYear(), today.getMonth()+1, today.getDate());
+
+  let lYears  = hijriToday.year  - hijriBirth.year;
+  let lMonths = hijriToday.month - hijriBirth.month;
+  if (lMonths < 0) { lYears--; lMonths += 12; }
+  if (lYears  < 0) lYears = 0;
+
+  let nextHijriYear = hijriToday.year;
+  const passed = (hijriToday.month > hijriBirth.month) ||
+    (hijriToday.month === hijriBirth.month && hijriToday.day >= hijriBirth.day);
+  if (passed) nextHijriYear++;
+  const nextHD      = hijriToGregorian(nextHijriYear, hijriBirth.month, hijriBirth.day);
+  const daysToHijri = Math.ceil((nextHD - today) / 86400000);
+  const hijriNextStr = daysToHijri === 0 ? 'Today! 🎂' : `In ${daysToHijri} day${daysToHijri!==1?'s':''}`;
+
+  const hTotalMonths = lYears * 12 + lMonths;
+
+  /* Update DOM */
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('bdayIcon').textContent = daysLeft === 0 ? '🎂' : '🎉';
+
+  animNum('rYears',  years);
+  animNum('rMonths', months);
+  animNum('rDays',   ddays);
+
+  set('bdayVal', bdayText);
+
+  /* Solar block */
+  const solarMNames = ['January','February','March','April','May','June',
+    'July','August','September','October','November','December'];
+  set('sDay',       String(birth.getDate()).padStart(2,'0'));
+  set('sMonth',     String(birth.getMonth()+1).padStart(2,'0'));
+  set('sYear',      birth.getFullYear());
+  set('sMonthName', `☀ ${solarMNames[birth.getMonth()]} ${birth.getFullYear()}`);
+  set('sAge',       `${years} yrs ${months} mo`);
+  set('sNextBday',  daysLeft === 0 ? 'Today! 🎂' : `In ${daysLeft} day${daysLeft!==1?'s':''}`);
+
+  set('sb_days',  totalDays.toLocaleString());
+  set('sb_weeks', totalWeeks.toLocaleString());
+  set('sb_months',(years * 12 + months).toLocaleString());
+  set('sb_hours', fmt(totalHours));
+  set('sb_mins',  fmt(totalMins));
+  set('sb_secs',  fmt(totalSecs));
+  set('sb_heart', fmt(heartbeats));
+  set('sb_sleep', sleptDays.toLocaleString());
+
+  /* Lunar block */
+  set('lDay',       String(hijriBirth.day).padStart(2,'0'));
+  set('lMonth',     String(hijriBirth.month).padStart(2,'0'));
+  set('lYear',      hijriBirth.year);
+  set('lMonthName', `☪ ${hijriMonths[hijriBirth.month-1]} ${hijriBirth.year} AH`);
+  set('lAge',       `${lYears} yrs ${lMonths} mo`);
+  set('lNextBday',  hijriNextStr);
+
+  set('lb_days',  totalDays.toLocaleString());
+  set('lb_weeks', totalWeeks.toLocaleString());
+  set('lb_months', hTotalMonths.toLocaleString());
+  set('lb_hours', fmt(totalHours));
+  set('lb_mins',  fmt(totalMins));
+  set('lb_secs',  fmt(totalSecs));
+  set('lb_heart', fmt(heartbeats));
+  set('lb_sleep', sleptDays.toLocaleString());
+
+  /* Show results */
+  const resEl = document.getElementById('results');
+  resEl.classList.remove('show');
+  void resEl.offsetWidth;
+  resEl.classList.add('show');
+}
+</script>
+</body>
+</html>
